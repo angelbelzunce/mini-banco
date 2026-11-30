@@ -8,6 +8,10 @@ A small banking backend built with three Spring Boot microservices. I built it t
 
 > **Out of scope:** this is a practice project, not a real bank. Users have no roles yet, and `notifications-service` is not protected because it is meant to be an internal service.
 
+## Demo
+
+https://github.com/user-attachments/assets/a02b2b1f-d9ea-4428-9e1a-4cb9e00234a9
+
 ## Services
 
 | Service | Port | What it does |

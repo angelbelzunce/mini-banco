@@ -64,10 +64,17 @@ This starts the three services, their three PostgreSQL databases and Kafka.
 
 ## Endpoints
 
-The easiest way to see and try the accounts API is Swagger UI. It is generated from the code:
+The easiest way to see and try the API is Swagger UI. It is generated from the code:
 
+- auth-service: http://localhost:8082/swagger-ui.html
 - accounts-service: http://localhost:8080/swagger-ui.html
 - notifications-service: http://localhost:8081/swagger-ui.html
+
+To use the accounts API from Swagger:
+
+1. In auth-service, call `register` and then `login`, and copy the `token` value.
+2. In accounts-service, click **Authorize**, paste the token and confirm.
+3. Every request from Swagger now sends the `Authorization: Bearer <token>` header.
 
 ### auth-service (`localhost:8082`)
 

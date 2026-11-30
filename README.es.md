@@ -64,10 +64,17 @@ Esto levanta los tres servicios, sus tres bases de datos PostgreSQL y Kafka.
 
 ## Endpoints
 
-La forma más fácil de ver y probar la API de cuentas es Swagger UI. Se genera a partir del código:
+La forma más fácil de ver y probar la API es Swagger UI. Se genera a partir del código:
 
+- auth-service: http://localhost:8082/swagger-ui.html
 - accounts-service: http://localhost:8080/swagger-ui.html
 - notifications-service: http://localhost:8081/swagger-ui.html
+
+Para usar la API de cuentas desde Swagger:
+
+1. En auth-service, llama a `register` y después a `login`, y copia el valor de `token`.
+2. En accounts-service, pulsa **Authorize**, pega el token y confirma.
+3. A partir de ahí, cada petición desde Swagger envía la cabecera `Authorization: Bearer <token>`.
 
 ### auth-service (`localhost:8082`)
 

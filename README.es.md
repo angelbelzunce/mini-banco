@@ -8,6 +8,10 @@ Un backend bancario pequeño hecho con tres microservicios en Spring Boot. Lo co
 
 > **Fuera de alcance:** es un proyecto de práctica, no un banco real. Los usuarios todavía no tienen roles, y `notifications-service` no está protegido porque está pensado como un servicio interno.
 
+## Demo
+
+https://github.com/user-attachments/assets/b833f11d-7f5a-4178-b579-8b92268ccb7b
+
 ## Servicios
 
 | Servicio | Puerto | Qué hace |

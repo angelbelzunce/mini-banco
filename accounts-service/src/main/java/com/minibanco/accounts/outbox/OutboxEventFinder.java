@@ -15,7 +15,7 @@ import java.util.List;
 @Component
 public class OutboxEventFinder {
 
-    private static final Logger log = LoggerFactory.getLogger(TransferEventPublisher.class);
+    private static final Logger log = LoggerFactory.getLogger(OutboxEventFinder.class);
 
     private final OutboxEventRepository outboxEventRepository;
     private final TransferEventPublisher transferEventPublisher;
@@ -35,7 +35,7 @@ public class OutboxEventFinder {
                 event.markAsSent(LocalDateTime.now());
                 outboxEventRepository.save(event);
             } catch (Exception e){
-                log.warn("Could not publish event for transfer " + event.getTransferId());
+                log.warn("Could not publish event for transfer {}", event.getTransferId());
                 break;
             }
 

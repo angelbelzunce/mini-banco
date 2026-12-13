@@ -19,16 +19,14 @@ public class NotificationController {
 
     @PostMapping
     public ResponseEntity<NotificationResponse> create(@RequestBody @Valid CreateNotificationRequest request) {
-        Notification saved = notificationService.save(request.transferId(), request.message());
-        return ResponseEntity.status(HttpStatus.CREATED).body(NotificationResponse.from(saved));
+        NotificationResponse response = notificationService.save(request.transferId(), request.message());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
 
     }
 
     @GetMapping
     public List<NotificationResponse> findAll(){
 
-        return notificationService.findAll().stream()
-                .map(NotificationResponse::from)
-                .toList();
+        return notificationService.findAll();
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -27,7 +28,7 @@ public class NotificationControllerTest {
 
     @Test
     void findAll_returnsNotifications() throws Exception {
-        when(notificationService.findAll()).thenReturn(List.of(new Notification(1L, "Transfer completed")));
+        when(notificationService.findAll()).thenReturn(List.of(new NotificationResponse(1L, 1L, "Transfer completed", LocalDateTime.now())));
 
         mockMvc.perform(get("/api/notifications"))
                 .andExpect(status().isOk())
@@ -37,7 +38,7 @@ public class NotificationControllerTest {
 
     @Test
     void create_returns201() throws Exception {
-        when(notificationService.save(any(), any())).thenReturn(new Notification(1L, "Transfer completed"));
+        when(notificationService.save(any(), any())).thenReturn(new NotificationResponse(1L, 1L, "Transfer completed", LocalDateTime.now()));
 
         mockMvc.perform(post("/api/notifications")
                         .contentType(MediaType.APPLICATION_JSON)

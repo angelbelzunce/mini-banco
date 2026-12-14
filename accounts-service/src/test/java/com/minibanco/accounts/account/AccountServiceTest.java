@@ -35,7 +35,7 @@ public class AccountServiceTest {
     void findById_whenAccountExists_returnsAccount() {
 
         // Create an account for the test
-        Account account = new Account("Ana", new BigDecimal("100.00"));
+        Account account = new Account("Ana", new BigDecimal("100.00"), "ana");
 
         // When we look for id 1, return the account we created
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
@@ -50,7 +50,7 @@ public class AccountServiceTest {
 
     @Test
     void findById_whenAccountExists_returnsBalance(){
-        Account account = new Account("Ana", new BigDecimal("100.00"));
+        Account account = new Account("Ana", new BigDecimal("100.00"), "ana");
 
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
@@ -68,7 +68,7 @@ public class AccountServiceTest {
         when(accountRepository.save(any(Account.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Send the request and keep the response (the created account)
-        AccountResponse response = accountService.create(request);
+        AccountResponse response = accountService.create(request, "ana");
 
         // Check that the holder is the same
         assertEquals("Ana", response.holder());

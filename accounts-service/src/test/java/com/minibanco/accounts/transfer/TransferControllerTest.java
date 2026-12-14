@@ -36,7 +36,7 @@ public class TransferControllerTest {
     @Test
     void transfer_whenIdempotencyKeyIsDuplicated_returns409() throws Exception{
 
-        when(transferService.transfer(any(), any())).thenThrow(new DuplicateIdempotencyKeyException());
+        when(transferService.transfer(any(), any(), any())).thenThrow(new DuplicateIdempotencyKeyException());
 
         mockMvc.perform(post("/api/transfers")
                 .header("Idempotency-Key", "key-1")
@@ -56,7 +56,7 @@ public class TransferControllerTest {
                 .content(VALID_BODY))
                 .andExpect(status().isBadRequest());
 
-        verify(transferService, never()).transfer(any(), any());
+        verify(transferService, never()).transfer(any(), any(), any());
     }
 
     @Test

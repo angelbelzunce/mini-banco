@@ -13,9 +13,9 @@ public class AccountService {
         this.accountRepository = accountRepository;
     }
 
-    public AccountResponse create(CreateAccountRequest request) {
+    public AccountResponse create(CreateAccountRequest request, String ownerUsername) {
 
-        Account account = new Account(request.holder(), request.initialBalance());
+        Account account = new Account(request.holder(), request.initialBalance(), ownerUsername);
 
         Account savedAccount = accountRepository.save(account);
 

@@ -17,6 +17,9 @@ public class Account {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
+    @Column(nullable = false)
+    private String ownerUsername;
+
     // Optimistic locking: rejects concurrent updates on the same account
     @Version
     private Long version;
@@ -24,9 +27,10 @@ public class Account {
     protected Account() {
     }
 
-    public Account(String holder, BigDecimal initialBalance) {
+    public Account(String holder, BigDecimal initialBalance, String ownerUsername) {
         this.holder = holder;
         this.balance = initialBalance;
+        this.ownerUsername = ownerUsername;
     }
 
     public void debit(BigDecimal amount){
@@ -53,6 +57,10 @@ public class Account {
 
     public BigDecimal getBalance() {
         return balance;
+    }
+
+    public String getOwnerUsername() {
+        return ownerUsername;
     }
 
     public Long getVersion() {

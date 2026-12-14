@@ -4,12 +4,12 @@ import com.minibanco.accounts.account.Account;
 import com.minibanco.accounts.account.AccountNotFoundException;
 import com.minibanco.accounts.account.AccountRepository;
 import com.minibanco.accounts.commission.InternalCommissionStrategy;
+import com.minibanco.accounts.outbox.OutboxEventRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import com.minibanco.accounts.outbox.OutboxEventRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
@@ -43,7 +43,7 @@ public class TransferServiceTest {
 
     @Test
     void findById_whenTransferExists_returnsExistingTransfer() {
-        Transfer transfer = new Transfer(1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
@@ -55,7 +55,7 @@ public class TransferServiceTest {
 
     @Test
     void findById_whenTransferExists_returnsStatus() {
-        Transfer transfer = new Transfer(1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
@@ -66,7 +66,7 @@ public class TransferServiceTest {
 
     @Test
     void findById_whenTransferExists_returnsSourceAccount() {
-        Transfer transfer = new Transfer(1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
@@ -77,7 +77,7 @@ public class TransferServiceTest {
 
     @Test
     void findById_whenTransferExists_returnsTargetAccount(){
-        Transfer transfer = new Transfer(1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
@@ -88,13 +88,13 @@ public class TransferServiceTest {
 
     @Test
     void transfer_whenIdempotencyKeyWasUsed_returnsExistingTransfer() {
-        Transfer transfer = new Transfer(1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
 
-        when(transferRepository.findByIdempotencyKey("key-1")).thenReturn(Optional.of(transfer));
+        when(transferRepository.findByIdempotencyKeyAndUsername("key-1", "ana")).thenReturn(Optional.of(transfer));
 
         CreateTransferRequest request = new CreateTransferRequest(1L, 2L, new BigDecimal("30.00"), TransferType.INTERNAL);
 
-        TransferResponse response = transferService.transfer("key-1", request);
+        TransferResponse response = transferService.transfer("key-1", request, "ana");
 
         assertEquals(new BigDecimal("30.00"), response.amount());
         verify(accountRepository, never()).findById(any());
@@ -110,7 +110,7 @@ public class TransferServiceTest {
         when(accountRepository.findById(1L)).thenReturn(Optional.empty());
 
         // Check that the service throws the exception when it gets the request from step 1
-        assertThrows(AccountNotFoundException.class, () -> transferService.transfer("key-1", request));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer("key-1", request, "ana"));
 
     }
 
@@ -120,12 +120,12 @@ public class TransferServiceTest {
         CreateTransferRequest request = new CreateTransferRequest(1L, 2L, new BigDecimal("30.00"), TransferType.INTERNAL);
 
         // The source account is found, so the method can go on and look for the target account, which is the one we want to test
-        when(accountRepository.findById(1L)).thenReturn(Optional.of(new Account("Ana", new BigDecimal("100.00"))));
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(new Account("Ana", new BigDecimal("100.00"), "ana")));
         // The target account is not found (empty Optional)
         when(accountRepository.findById(2L)).thenReturn(Optional.empty());
 
         // Check that it throws the exception
-        assertThrows(AccountNotFoundException.class, () -> transferService.transfer("key-1", request));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer("key-1", request, "ana"));
 
     }
 
@@ -137,11 +137,11 @@ public class TransferServiceTest {
 
         CreateTransferRequest request = new CreateTransferRequest(1L, 2L, new BigDecimal("30.00"), TransferType.INTERNAL);
 
-        when(accountRepository.findById(1L)).thenReturn(Optional.of(new Account("Ana", new BigDecimal("100.00"))));
-        when(accountRepository.findById(2L)).thenReturn(Optional.of(new Account("Luis", new BigDecimal("0.00"))));
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(new Account("Ana", new BigDecimal("100.00"), "ana")));
+        when(accountRepository.findById(2L)).thenReturn(Optional.of(new Account("Luis", new BigDecimal("0.00"), "luis")));
         when(transferRepository.save(any())).thenThrow(new DataIntegrityViolationException("duplicate key"));
 
-        assertThrows(DuplicateIdempotencyKeyException.class, () -> service.transfer("key-1", request));
+        assertThrows(DuplicateIdempotencyKeyException.class, () -> service.transfer("key-1", request, "ana"));
     }
 
 }

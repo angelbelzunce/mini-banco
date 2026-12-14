@@ -2,6 +2,7 @@ package com.minibanco.accounts.common;
 
 import com.minibanco.accounts.account.AccountNotFoundException;
 import com.minibanco.accounts.account.InsufficientFundsException;
+import com.minibanco.accounts.transfer.AccountAccessDeniedException;
 import com.minibanco.accounts.transfer.DuplicateIdempotencyKeyException;
 import com.minibanco.accounts.transfer.TransferNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -56,6 +57,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateIdempotencyKeyException.class)
     public ProblemDetail handleDuplicateIdempotencyKey(DuplicateIdempotencyKeyException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+
+    }
+
+    @ExceptionHandler(AccountAccessDeniedException.class)
+    public ProblemDetail handleAccountAccessDenied(AccountAccessDeniedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
 
     }
 

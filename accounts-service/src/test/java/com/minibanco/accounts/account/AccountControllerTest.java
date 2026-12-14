@@ -35,8 +35,7 @@ public class AccountControllerTest {
     void findById_whenAccountDoesNotExist_returns404() throws Exception {
 
         // When we look for the account with id 99, the service throws the exception
-        when(accountService.findById(99L)).thenThrow(new AccountNotFoundException(99L));
-
+        when(accountService.findById(99L, "user")).thenThrow(new AccountNotFoundException(99L));
 
         mockMvc.perform(get("/api/accounts/99"))
                 .andExpect(status().isNotFound());

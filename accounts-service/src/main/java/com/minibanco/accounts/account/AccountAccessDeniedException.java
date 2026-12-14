@@ -1,4 +1,4 @@
-package com.minibanco.accounts.transfer;
+package com.minibanco.accounts.account;
 
 public class AccountAccessDeniedException extends RuntimeException {
     public AccountAccessDeniedException() {

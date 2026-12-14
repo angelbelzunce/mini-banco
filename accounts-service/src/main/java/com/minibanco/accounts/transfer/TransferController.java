@@ -26,9 +26,9 @@ public class TransferController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TransferResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<TransferResponse> findById(@PathVariable Long id, Principal principal) {
 
-        TransferResponse response = transferService.findById(id);
+        TransferResponse response = transferService.findById(id, principal.getName());
 
         return ResponseEntity.ok(response);
 

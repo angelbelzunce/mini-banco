@@ -1,6 +1,7 @@
 package com.minibanco.accounts.transfer;
 
 import com.minibanco.accounts.account.Account;
+import com.minibanco.accounts.account.AccountAccessDeniedException;
 import com.minibanco.accounts.account.AccountNotFoundException;
 import com.minibanco.accounts.account.AccountRepository;
 import com.minibanco.accounts.commission.CommissionStrategy;
@@ -79,10 +80,23 @@ public class TransferService {
 
     }
 
-    public TransferResponse findById(Long id) {
-        Transfer transfer = transferRepository.findById(id).orElseThrow(() -> new TransferNotFoundException(id));
+    public TransferResponse findById(Long id, String username) {
+        Transfer transfer = transferRepository.findById(id)
+                .orElseThrow(() -> new TransferNotFoundException(id));
 
-        return TransferResponse.from(transfer);
+        if (transfer.getUsername().equals(username)){
+            return TransferResponse.from(transfer);
+        }
+
+        Account target = accountRepository.findById(transfer.getTargetAccountId())
+                .orElseThrow(() -> new AccountNotFoundException(transfer.getTargetAccountId()));
+
+        if (target.getOwnerUsername().equals(username)){
+            return TransferResponse.from(transfer);
+
+        }
+
+        throw new TransferAccessDeniedException();
     }
 
     private CommissionStrategy findStrategy(TransferType transferType) {

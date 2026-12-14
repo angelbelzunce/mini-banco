@@ -38,7 +38,7 @@ public class TransferServiceTest {
     void findById_whenTransferDoesNotExist_throwsTransferNotFoundException() {
         when(transferRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(TransferNotFoundException.class, () -> transferService.findById(99L));
+        assertThrows(TransferNotFoundException.class, () -> transferService.findById(99L, "ana"));
     }
 
     @Test
@@ -47,9 +47,35 @@ public class TransferServiceTest {
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
-        TransferResponse response = transferService.findById(1L);
+        TransferResponse response = transferService.findById(1L, "ana");
 
-        assertEquals(new BigDecimal("30.00"), response.amount());
+        assertEquals(TransferResponse.from(transfer), response);
+
+    }
+
+    @Test
+    void findById_whenUserIsRecipient_returnsExistingTransfer() {
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Account targetAccount = new Account("Luis", new BigDecimal("100.00"), "luis");
+
+        when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
+        when(accountRepository.findById(transfer.getTargetAccountId())).thenReturn(Optional.of(targetAccount));
+
+        TransferResponse response = transferService.findById(1L, "luis");
+
+        assertEquals(TransferResponse.from(transfer), response);
+
+    }
+
+    @Test
+    void findById_whenUserIsNotPartOfTransfer_throwsTransferAccessDeniedException() {
+        Transfer transfer = new Transfer("ana", 1L, 2L, new BigDecimal("30.00"), "key-1", LocalDateTime.now(), "COMPLETED");
+        Account targetAccount = new Account("Luis", new BigDecimal("100.00"), "luis");
+
+        when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
+        when(accountRepository.findById(transfer.getTargetAccountId())).thenReturn(Optional.of(targetAccount));
+
+        assertThrows(TransferAccessDeniedException.class, () -> transferService.findById(1L, "eva"));
 
     }
 
@@ -59,7 +85,7 @@ public class TransferServiceTest {
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
-        TransferResponse response = transferService.findById(1L);
+        TransferResponse response = transferService.findById(1L, "ana");
 
         assertEquals("COMPLETED", response.status());
     }
@@ -70,7 +96,7 @@ public class TransferServiceTest {
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
-        TransferResponse response = transferService.findById(1L);
+        TransferResponse response = transferService.findById(1L, "ana");
 
         assertEquals(1L, response.sourceAccountId());
     }
@@ -81,7 +107,7 @@ public class TransferServiceTest {
 
         when(transferRepository.findById(1L)).thenReturn(Optional.of(transfer));
 
-        TransferResponse response = transferService.findById(1L);
+        TransferResponse response = transferService.findById(1L, "ana");
 
         assertEquals(2L, response.targetAccountId());
     }

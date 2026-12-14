@@ -2,6 +2,7 @@ package com.minibanco.accounts.transfer;
 
 import com.minibanco.accounts.TestcontainersConfiguration;
 import com.minibanco.accounts.account.Account;
+import com.minibanco.accounts.account.AccountAccessDeniedException;
 import com.minibanco.accounts.account.AccountRepository;
 import com.minibanco.accounts.account.InsufficientFundsException;
 import com.minibanco.accounts.event.TransferEventPublisher;
@@ -143,7 +144,7 @@ public class TransferIntegrationTest {
     }
 
     @Test
-    void transfer_whenSameKeyAndDifferentUsers_createsBothTransfer() {
+    void transfer_whenSameKeyAndDifferentUsers_createsBothTransfers() {
         Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
         Account luis = accountRepository.save(new Account("Luis", new BigDecimal("100.00"), "luis"));
 

@@ -28,7 +28,17 @@ public class AccountServiceTest {
     void findById_whenAccountDoesNotExist_throwsException() {
         when(accountRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(AccountNotFoundException.class, () -> accountService.findById(99L));
+        assertThrows(AccountNotFoundException.class, () -> accountService.findById(99L, "ana"));
+    }
+
+    @Test
+    void findById_whenUserIsNotOwner_throwsAccountAccessDeniedException(){
+
+        Account account = new Account("Ana", new BigDecimal("100.00"), "ana");
+
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
+
+        assertThrows(AccountAccessDeniedException.class, () -> accountService.findById(1L, "luis"));
     }
 
     @Test
@@ -41,7 +51,7 @@ public class AccountServiceTest {
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
         // Look for the account with id 1 and keep the result in a variable
-        AccountResponse response = accountService.findById(1L);
+        AccountResponse response = accountService.findById(1L, "ana");
 
         // Check that the account holder is "Ana"
         assertEquals("Ana", response.holder());
@@ -54,7 +64,7 @@ public class AccountServiceTest {
 
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
-        AccountResponse response = accountService.findById(1L);
+        AccountResponse response = accountService.findById(1L, "ana");
 
         assertEquals(new BigDecimal("100.00"), response.balance());
     }

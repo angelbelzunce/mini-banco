@@ -22,17 +22,21 @@ public class AccountService {
         return AccountResponse.from(savedAccount);
     }
 
-    public AccountResponse findById(Long id) {
+    public AccountResponse findById(Long id, String ownerUsername) {
 
         Account account = accountRepository.findById(id)
                 .orElseThrow(() -> new AccountNotFoundException(id));
 
+        if (!account.getOwnerUsername().equals(ownerUsername)) {
+            throw new AccountAccessDeniedException();
+        }
+
         return AccountResponse.from(account);
     }
 
-    public Page<AccountResponse> findAll(Pageable pageable) {
+    public Page<AccountResponse> findAll(Pageable pageable, String ownerUsername) {
 
-        return accountRepository.findAll(pageable)
+        return accountRepository.findByOwnerUsername(ownerUsername, pageable)
                 .map(AccountResponse::from);
     }
 }

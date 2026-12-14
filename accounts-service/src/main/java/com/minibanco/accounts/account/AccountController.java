@@ -28,17 +28,17 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AccountResponse> findById(@PathVariable Long id) {
+    public ResponseEntity<AccountResponse> findById(@PathVariable Long id, Principal principal) {
 
-        AccountResponse response = accountService.findById(id);
+        AccountResponse response = accountService.findById(id, principal.getName());
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
-    public ResponseEntity<Page<AccountResponse>> findAll(Pageable pageable) {
+    public ResponseEntity<Page<AccountResponse>> findAll(Pageable pageable, Principal principal) {
 
-        Page<AccountResponse> response = accountService.findAll(pageable);
+        Page<AccountResponse> response = accountService.findAll(pageable, principal.getName());
         return ResponseEntity.ok(response);
     }
 }

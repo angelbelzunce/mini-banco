@@ -28,3 +28,7 @@ jobs:
       - name: Build auth-service
         run: mvn -B verify
         working-directory: auth-service
+
+      - name: Build gateway-service
+        run: mvn -B verify
+        working-directory: gateway-service

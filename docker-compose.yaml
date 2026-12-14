@@ -1,5 +1,18 @@
 services:
 
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "8090:8090"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8082
+      ACCOUNTS_SERVICE_URL: http://accounts-service:8080
+      NOTIFICATIONS_SERVICE_URL: http://notifications-service:8081
+    depends_on:
+      - "auth-service"
+      - "accounts-service"
+      - "notifications-service"
+
   accounts-db:
     image: postgres:17
     environment:

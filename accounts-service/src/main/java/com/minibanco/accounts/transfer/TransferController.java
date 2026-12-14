@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/api/transfers")
 public class TransferController {
@@ -18,8 +20,8 @@ public class TransferController {
     }
 
     @PostMapping
-    public ResponseEntity<TransferResponse> transfer(@RequestHeader("Idempotency-Key") @NotBlank @Size(max = 255) String idempotencyKey, @RequestBody @Valid CreateTransferRequest request) {
-        TransferResponse response = transferService.transfer(idempotencyKey, request);
+    public ResponseEntity<TransferResponse> transfer(@RequestHeader("Idempotency-Key") @NotBlank @Size(max = 255) String idempotencyKey, @RequestBody @Valid CreateTransferRequest request, Principal principal) {
+        TransferResponse response = transferService.transfer(idempotencyKey, request, principal.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

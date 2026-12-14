@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface TransferRepository extends JpaRepository<Transfer, Long> {
 
-    Optional<Transfer> findByIdempotencyKey(String idempotencyKey);
+    Optional<Transfer> findByIdempotencyKeyAndUsername(String idempotencyKey, String username);
 }

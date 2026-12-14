@@ -4,8 +4,8 @@ import com.minibanco.accounts.TestcontainersConfiguration;
 import com.minibanco.accounts.account.Account;
 import com.minibanco.accounts.account.AccountRepository;
 import com.minibanco.accounts.account.InsufficientFundsException;
-import com.minibanco.accounts.outbox.OutboxEventRepository;
 import com.minibanco.accounts.event.TransferEventPublisher;
+import com.minibanco.accounts.outbox.OutboxEventRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,10 +45,10 @@ public class TransferIntegrationTest {
 
     @Test
     void transfer_moveMoneyBetweenAccounts() {
-        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00")));
-        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00")));
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00"), "luis"));
 
-        transferService.transfer("key-1", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL));
+        transferService.transfer("key-1", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL), "ana");
 
         assertEquals(new BigDecimal("70.00"), accountRepository.findById(ana.getId()).get().getBalance());
         assertEquals(new BigDecimal("80.00"), accountRepository.findById(luis.getId()).get().getBalance());
@@ -57,12 +57,12 @@ public class TransferIntegrationTest {
 
     @Test
     void transfer_withSameIdempotencyKey_movesOnlyOnce() {
-        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00")));
-        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00")));
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00"), "luis"));
 
 
-        transferService.transfer("same-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL));
-        transferService.transfer("same-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL));
+        transferService.transfer("same-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL), "ana");
+        transferService.transfer("same-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.INTERNAL), "ana");
 
 
         assertEquals(1, transferRepository.count());
@@ -72,13 +72,13 @@ public class TransferIntegrationTest {
 
     @Test
     void transfer_concurrentDebits_onlyOneSucceeds() throws InterruptedException {
-        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00")));
-        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("0.00")));
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("0.00"), "luis"));
 
 
         Thread t1 = new Thread(() -> {
             try {
-                transferService.transfer("key-1", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("60.00"), TransferType.INTERNAL));
+                transferService.transfer("key-1", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("60.00"), TransferType.INTERNAL), "ana");
             } catch (Exception e) {
                 // expected: one of the two threads fails
             }
@@ -86,7 +86,7 @@ public class TransferIntegrationTest {
 
         Thread t2 = new Thread(() -> {
             try {
-                transferService.transfer("key-2", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("60.00"), TransferType.INTERNAL));
+                transferService.transfer("key-2", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("60.00"), TransferType.INTERNAL), "ana");
             } catch (Exception e) {
                 // expected: one of the two threads fails
             }
@@ -106,10 +106,10 @@ public class TransferIntegrationTest {
     @Test
     void transfer_whenExternal_debitsAmountPlusCommission() {
 
-        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00")));
-        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00")));
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00"), "luis"));
 
-        transferService.transfer("external-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("50.00"), TransferType.EXTERNAL));
+        transferService.transfer("external-key", new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("50.00"), TransferType.EXTERNAL), "ana");
 
         assertEquals(new BigDecimal("49.50"), accountRepository.findById(ana.getId()).get().getBalance());
         assertEquals(new BigDecimal("100.00"), accountRepository.findById(luis.getId()).get().getBalance());
@@ -117,15 +117,56 @@ public class TransferIntegrationTest {
 
     @Test
     void transfer_whenBalanceDoesNotCoverCommission_throwsInsufficientFundsException() {
-        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00")));
-        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00")));
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00"), "luis"));
 
         assertThrows(InsufficientFundsException.class,
                 () -> transferService.transfer("insufficient-funds-key",
-                        new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("100.00"), TransferType.EXTERNAL)));
+                        new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("100.00"), TransferType.EXTERNAL), "ana"));
         assertEquals(new BigDecimal("100.00"), accountRepository.findById(ana.getId()).get().getBalance());
         assertEquals(new BigDecimal("50.00"), accountRepository.findById(luis.getId()).get().getBalance());
         assertEquals(0, transferRepository.count());
 
+    }
+
+    @Test
+    void transfer_whenUserIsNotOwner_throwsAccountAccessDeniedException() {
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("50.00"), "luis"));
+
+        assertThrows(AccountAccessDeniedException.class,
+                () -> transferService.transfer("test-key",
+                        new CreateTransferRequest(ana.getId(), luis.getId(), new BigDecimal("30.00"), TransferType.EXTERNAL), "luis"));
+        assertEquals(new BigDecimal("100.00"), accountRepository.findById(ana.getId()).get().getBalance());
+        assertEquals(new BigDecimal("50.00"), accountRepository.findById(luis.getId()).get().getBalance());
+        assertEquals(0, transferRepository.count());
+    }
+
+    @Test
+    void transfer_whenSameKeyAndDifferentUsers_createsBothTransfer() {
+        Account ana = accountRepository.save(new Account("Ana", new BigDecimal("100.00"), "ana"));
+        Account luis = accountRepository.save(new Account("Luis", new BigDecimal("100.00"), "luis"));
+
+        transferService.transfer(
+                "test-key",
+                new CreateTransferRequest(
+                        ana.getId(),
+                        luis.getId(),
+                        new BigDecimal("20.00"),
+                        TransferType.INTERNAL),
+                "ana");
+
+        transferService.transfer(
+                "test-key",
+                new CreateTransferRequest(
+                        luis.getId(),
+                        ana.getId(),
+                        new BigDecimal("10.00"),
+                        TransferType.INTERNAL),
+                "luis");
+
+        assertEquals(new BigDecimal("90.00"), accountRepository.findById(ana.getId()).get().getBalance());
+        assertEquals(new BigDecimal("110.00"), accountRepository.findById(luis.getId()).get().getBalance());
+        assertEquals(2, transferRepository.count());
     }
 }

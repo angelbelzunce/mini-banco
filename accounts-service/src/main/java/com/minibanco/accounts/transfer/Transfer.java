@@ -13,6 +13,9 @@ public class Transfer {
     private Long id;
 
     @Column(nullable = false)
+    private String username;
+
+    @Column(nullable = false)
     private Long sourceAccountId;
 
     @Column(nullable = false)
@@ -21,8 +24,7 @@ public class Transfer {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
-    // Unique in the DB too, in case two requests with the same key arrive at the same time
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String idempotencyKey;
 
     @Column(nullable = false)
@@ -33,7 +35,8 @@ public class Transfer {
 
     protected Transfer(){}
 
-    public Transfer(Long sourceAccountId, Long targetAccountId, BigDecimal amount, String idempotencyKey, LocalDateTime createdAt, String status) {
+    public Transfer(String username, Long sourceAccountId, Long targetAccountId, BigDecimal amount, String idempotencyKey, LocalDateTime createdAt, String status) {
+        this.username = username;
         this.sourceAccountId = sourceAccountId;
         this.targetAccountId = targetAccountId;
         this.amount = amount;
@@ -44,6 +47,10 @@ public class Transfer {
 
     public Long getId() {
         return id;
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     public Long getSourceAccountId() {

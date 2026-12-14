@@ -35,13 +35,18 @@ public class TransferService {
     }
 
     @Transactional
-    public TransferResponse transfer(String idempotencyKey, CreateTransferRequest request) {
+    public TransferResponse transfer(String idempotencyKey, CreateTransferRequest request, String username) {
         // Same key as before: return the first result, don't move the money again
-        Optional<Transfer> existing = transferRepository.findByIdempotencyKey(idempotencyKey);
+        Optional<Transfer> existing = transferRepository.findByIdempotencyKeyAndUsername(idempotencyKey, username);
         if (existing.isPresent()) {
             return TransferResponse.from(existing.get());
         }
+
         Account source = accountRepository.findById(request.sourceAccountId()).orElseThrow(() -> new AccountNotFoundException(request.sourceAccountId()));
+
+        if (!source.getOwnerUsername().equals(username)){
+            throw new AccountAccessDeniedException();
+        }
 
         Account target = accountRepository.findById(request.targetAccountId()).orElseThrow(() -> new AccountNotFoundException(request.targetAccountId()));
 
@@ -51,13 +56,20 @@ public class TransferService {
         source.debit(request.amount().add(commission));
         target.credit(request.amount());
 
-        Transfer transfer = new Transfer(request.sourceAccountId(), request.targetAccountId(), request.amount(), idempotencyKey, LocalDateTime.now(), "COMPLETED");
+        Transfer transfer = new Transfer(
+                username,
+                request.sourceAccountId(),
+                request.targetAccountId(),
+                request.amount(),
+                idempotencyKey,
+                LocalDateTime.now(),
+                "COMPLETED");
 
         Transfer savedTransfer;
         try {
             savedTransfer = transferRepository.save(transfer);
         } catch (DataIntegrityViolationException e) {
-            // The only unique column here is idempotencyKey: another request with the same key saved it first
+
             throw new DuplicateIdempotencyKeyException();
         }
 

@@ -1,9 +1,13 @@
 package com.minibanco.notifications.notification;
 
+import com.minibanco.notifications.security.JwtValidator;
+import com.minibanco.notifications.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -17,7 +21,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+
 @WebMvcTest(NotificationController.class)
+@Import(SecurityConfig.class)
+@WithMockUser
 public class NotificationControllerTest {
 
     @Autowired
@@ -25,6 +32,9 @@ public class NotificationControllerTest {
 
     @MockitoBean
     NotificationService notificationService;
+
+    @MockitoBean
+    JwtValidator jwtValidator;
 
     @Test
     void findAll_returnsNotifications() throws Exception {

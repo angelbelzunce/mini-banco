@@ -6,13 +6,15 @@
 
 A small banking backend built with four Spring Boot microservices. I built it to practice the things a real banking project needs: exact money handling, atomic transfers, idempotency, concurrency control, reliable events, JWT security, per-user authorization, an API gateway, testing, Docker and CI.
 
-> **Out of scope:** this is a practice project, not a real bank. Users have no roles yet. The ports of each service are still published, so that each Swagger UI works; in production, only the gateway would be reachable from outside.
+> **Out of scope:** this is a practice project, not a real bank. Users have no roles yet.
 
 ## Demo
 
 https://github.com/user-attachments/assets/a02b2b1f-d9ea-4428-9e1a-4cb9e00234a9
 
 ## Services
+
+Only the gateway is reachable from outside Docker. The other services listen on their port inside the Docker network, and only the gateway can call them.
 
 | Service | Port | What it does |
 |---|---|---|
@@ -76,17 +78,11 @@ This starts the four services, three PostgreSQL databases and Kafka.
 
 All the requests go through the gateway, at `localhost:8090`.
 
-The easiest way to see and try the API is Swagger UI. It is generated from the code, and each service has its own:
+The easiest way to see and try the API is Swagger UI, in the gateway: http://localhost:8090/swagger-ui.html. It is generated from the code of each service, and the selector at the top switches between the three APIs.
 
-- auth-service: http://localhost:8082/swagger-ui.html
-- accounts-service: http://localhost:8080/swagger-ui.html
-- notifications-service: http://localhost:8081/swagger-ui.html
-
-To use the accounts or the notifications API from Swagger:
-
-1. In auth-service, call `register` and then `login`, and copy the `token` value.
-2. In accounts-service or notifications-service, click **Authorize**, paste the token and confirm.
-3. Every request from Swagger now sends the `Authorization: Bearer <token>` header.
+1. Select **auth**, call `register` and then `login`, and copy the `token` value.
+2. Select **accounts** or **notifications**, click **Authorize**, paste the token and confirm.
+3. Every request from Swagger now sends the `Authorization: Bearer <token>` header, through the gateway.
 
 ### Authentication (`/api/auth`)
 
@@ -203,7 +199,7 @@ GitHub Actions runs `mvn verify` for the four services on every push and pull re
 - **Optimistic locking.** `Account` has a `@Version` field. If two operations update the same account at the same time, one of them fails and the API returns 409.
 - **Authentication and authorization.** The JWT says who the user is; the service decides what they can do. Each account stores its owner, taken from the token. A user can only move money from their own accounts and only see their own data. A transfer can be seen by the sender and the recipient. Anyone else gets 403.
 - **Strategy pattern for commissions.** `CommissionStrategy` has one implementation per transfer type: internal (no commission) and external (1%). Adding a new type means adding a new class, without changing `TransferService`.
-- **API gateway.** Clients only know one address. The gateway routes by path and doesn't check tokens: each service checks the JWT and its own permissions, because only `accounts-service` knows who owns each account. The service addresses come from environment variables, so the same gateway runs from the IDE and in Docker.
+- **API gateway.** Clients only know one address, and in Docker Compose only the gateway publishes its port, so nobody can skip it. It also serves the Swagger UI of the three services: their API docs say that requests go to `/`, so Swagger sends them to the gateway. The gateway routes by path and doesn't check tokens: each service checks the JWT and its own permissions, because only `accounts-service` knows who owns each account. The service addresses come from environment variables, so the same gateway runs from the IDE and in Docker.
 - **Kafka instead of a REST call.** First, `accounts-service` called `notifications-service` by REST, protected with Resilience4j (timeout, retry and circuit breaker). Then I replaced it with a Kafka event, so the transfer doesn't depend on the other service being up.
 - **Outbox pattern.** A database transaction can't include a message sent to Kafka. So the transfer doesn't talk to Kafka: it saves an `OutboxEvent` in the same transaction. Both are saved, or none. A scheduled job (`@Scheduled`) reads the pending events every 5 seconds, sends them to Kafka in order, and marks each one as sent only after Kafka confirms it. If Kafka is down, the events wait in the table and are sent when it comes back. No event is lost.
 - **Events that carry their data.** The Kafka message is JSON with the transfer id and the usernames of the sender and the recipient. `notifications-service` has everything it needs, so it never calls `accounts-service`. Each service has its own copy of the event class: what has to match is the JSON, not the Java code.

@@ -6,6 +6,7 @@ spring:
       server:
         webmvc:
           routes:
+            # API
             - id: auth-service
               uri: ${AUTH_SERVICE_URL:http://localhost:8082}
               predicates:
@@ -18,6 +19,36 @@ spring:
               uri: ${NOTIFICATIONS_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/notifications/**
+
+            # Swagger documentation
+            - id: auth-docs
+              uri: ${AUTH_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/auth/v3/api-docs
+              filters:
+                - StripPrefix=1
+            - id: accounts-docs
+              uri: ${ACCOUNTS_SERVICE_URL:http://localhost:8080}
+              predicates:
+                - Path=/accounts/v3/api-docs
+              filters:
+                - StripPrefix=1
+            - id: notifications-docs
+              uri: ${NOTIFICATIONS_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/notifications/v3/api-docs
+              filters:
+                - StripPrefix=1
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: auth
+        url: /auth/v3/api-docs
+      - name: accounts
+        url: /accounts/v3/api-docs
+      - name: notifications
+        url: /notifications/v3/api-docs
 
 server:
   port: 8090

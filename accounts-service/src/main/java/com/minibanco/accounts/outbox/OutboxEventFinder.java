@@ -1,6 +1,7 @@
 package com.minibanco.accounts.outbox;
 
 
+import com.minibanco.accounts.event.TransferEvent;
 import com.minibanco.accounts.event.TransferEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +32,7 @@ public class OutboxEventFinder {
 
         for (OutboxEvent event : outboxEventList){
             try {
-                transferEventPublisher.publish(event.getTransferId());
+                transferEventPublisher.publish(new TransferEvent(event.getTransferId(), event.getSenderUsername(), event.getRecipientUsername()));
                 event.markAsSent(LocalDateTime.now());
                 outboxEventRepository.save(event);
             } catch (Exception e){

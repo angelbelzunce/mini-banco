@@ -15,6 +15,12 @@ public class OutboxEvent {
     private Long transferId;
 
     @Column(nullable = false)
+    private String senderUsername;
+
+    @Column(nullable = false)
+    private String recipientUsername;
+
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     private LocalDateTime sentAt;
@@ -22,8 +28,10 @@ public class OutboxEvent {
     protected OutboxEvent() {
     }
 
-    public OutboxEvent(Long transferId, LocalDateTime createdAt) {
+    public OutboxEvent(Long transferId, String senderUsername, String recipientUsername, LocalDateTime createdAt) {
         this.transferId = transferId;
+        this.senderUsername = senderUsername;
+        this.recipientUsername = recipientUsername;
         this.createdAt = createdAt;
     }
 
@@ -33,6 +41,14 @@ public class OutboxEvent {
 
     public Long getTransferId() {
         return transferId;
+    }
+
+    public String getSenderUsername() {
+        return senderUsername;
+    }
+
+    public String getRecipientUsername() {
+        return recipientUsername;
     }
 
     public LocalDateTime getCreatedAt() {

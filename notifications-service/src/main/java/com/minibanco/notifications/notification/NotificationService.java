@@ -13,20 +13,15 @@ public class NotificationService {
         this.notificationRepository = notificationRepository;
     }
 
-    public NotificationResponse save(Long transferId, String message){
-        Notification notification = notificationRepository.save(new Notification(transferId, message));
-        return NotificationResponse.from(notification);
-    }
-
-    public List<NotificationResponse> findAll() {
-        return notificationRepository.findAll().stream()
+    public List<NotificationResponse> findAll(String username) {
+        return notificationRepository.findByUsername(username).stream()
                 .map(NotificationResponse::from).toList();
     }
 
-    public void saveIfAbsent(Long transferId){
+    public void saveIfAbsent(Long transferId, String username, String message){
 
-        if (!notificationRepository.existsByTransferId(transferId)){
-            save(transferId, "Transfer completed");
+        if (!notificationRepository.existsByTransferIdAndUsername(transferId, username)){
+            notificationRepository.save(new Notification(transferId, username, message));
         }
     }
 }

@@ -7,8 +7,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,21 +32,30 @@ public class NotificationServiceIntegrationTest {
     }
 
     @Test
-    void save_storesNotificationInDatabase(){
-        notificationService.save(42L, "Transfer completed");
+    void saveIfAbsent_storesNotificationForUser(){
+        notificationService.saveIfAbsent(42L, "ana", "You sent a transfer");
 
         List<Notification> notifications = notificationRepository.findAll();
         assertEquals(1, notifications.size());
-        assertEquals(42L, notifications.getFirst().getTransferId());
-        assertNotNull(notifications.getFirst().getCreatedAt());
+        assertEquals("ana", notifications.getFirst().getUsername());
     }
 
     @Test
-    void save_whenTransferIdAlreadyExists_throwsDataIntegrityViolationException(){
-        notificationService.save(42L, "Transfer completed");
+    void saveIfAbsent_whenSameTransferAndUser_storesOnlyOne(){
+        notificationService.saveIfAbsent(42L, "ana", "You sent a transfer");
+        notificationService.saveIfAbsent(42L, "ana", "You sent a transfer");
 
-        assertThrows(DataIntegrityViolationException.class,
-                () -> notificationService.save(42L, "Transfer completed"));
+        assertEquals(1, notificationRepository.count());
 
+    }
+
+    @Test
+    void findAll_returnsOnlyOwnAccounts(){
+        notificationService.saveIfAbsent(1L, "ana", "You sent a transfer");
+        notificationService.saveIfAbsent(1L, "luis", "You received a transfer");
+
+        List<NotificationResponse> result = notificationService.findAll("ana");
+
+        assertEquals(1, result.size());
     }
 }

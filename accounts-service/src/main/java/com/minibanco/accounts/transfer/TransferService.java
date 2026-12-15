@@ -75,7 +75,7 @@ public class TransferService {
         }
 
         TransferResponse saved = TransferResponse.from(savedTransfer);
-        outboxEventRepository.save(new OutboxEvent(saved.id(), LocalDateTime.now()));
+        outboxEventRepository.save(new OutboxEvent(saved.id(), source.getOwnerUsername(), target.getOwnerUsername(), LocalDateTime.now()));
         return saved;
 
     }

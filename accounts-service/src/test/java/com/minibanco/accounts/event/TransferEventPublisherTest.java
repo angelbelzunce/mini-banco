@@ -1,12 +1,13 @@
 package com.minibanco.accounts.event;
 
 import org.apache.kafka.common.KafkaException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -21,22 +22,31 @@ public class TransferEventPublisherTest {
     @Mock
     KafkaTemplate<String, String> kafkaTemplate;
 
-    @InjectMocks
     TransferEventPublisher transferEventPublisher;
 
+    @BeforeEach
+    void setUp(){
+        transferEventPublisher = new TransferEventPublisher(kafkaTemplate, JsonMapper.builder().build());
+    }
+
     @Test
-    void publish_sendsTransferIdToTransfersTopic() {
-        when(kafkaTemplate.send("transfers", "42")).thenReturn(CompletableFuture.completedFuture(null));
+    void publish_sendsEventAsJsonToTransfersTopic() {
+        TransferEvent transferEvent = new TransferEvent(42L, "ana", "luis");
+        String json = "{\"transferId\":42,\"senderUsername\":\"ana\",\"recipientUsername\":\"luis\"}";
 
-        transferEventPublisher.publish(42L);
+        when(kafkaTemplate.send("transfers", json)).thenReturn(CompletableFuture.completedFuture(null));
 
-        verify(kafkaTemplate).send("transfers", "42");
+        transferEventPublisher.publish(transferEvent);
+
+        verify(kafkaTemplate).send("transfers", json);
     }
 
     @Test
     void publish_whenKafkaIsDown_throwsSoTheRelayRetries() {
+        TransferEvent transferEvent = new TransferEvent(42L, "ana", "luis");
+
         when(kafkaTemplate.send(anyString(), anyString())).thenThrow(new KafkaException("Kafka is down"));
 
-        assertThrows(KafkaException.class, () -> transferEventPublisher.publish(42L));
+        assertThrows(KafkaException.class, () -> transferEventPublisher.publish(transferEvent));
     }
 }

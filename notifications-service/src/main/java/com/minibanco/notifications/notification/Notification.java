@@ -11,8 +11,11 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private Long transferId;
+
+    @Column(nullable = false)
+    private String username;
 
     @Column(nullable = false)
     private String message;
@@ -23,8 +26,9 @@ public class Notification {
     protected Notification() {
     }
 
-    public Notification(Long transferId, String message) {
+    public Notification(Long transferId, String username, String message) {
         this.transferId = transferId;
+        this.username = username;
         this.message = message;
         this.createdAt = LocalDateTime.now();
     }
@@ -35,6 +39,10 @@ public class Notification {
 
     public Long getTransferId() {
         return transferId;
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     public String getMessage() {

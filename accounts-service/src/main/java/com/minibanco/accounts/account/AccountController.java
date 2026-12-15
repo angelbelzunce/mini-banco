@@ -1,6 +1,7 @@
 package com.minibanco.accounts.account;
 
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -36,7 +37,7 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<AccountResponse>> findAll(Pageable pageable, Principal principal) {
+    public ResponseEntity<Page<AccountResponse>> findAll(@ParameterObject Pageable pageable, Principal principal) {
 
         Page<AccountResponse> response = accountService.findAll(pageable, principal.getName());
         return ResponseEntity.ok(response);

@@ -6,6 +6,8 @@ import com.minibanco.accounts.account.AccountAccessDeniedException;
 import com.minibanco.accounts.transfer.DuplicateIdempotencyKeyException;
 import com.minibanco.accounts.transfer.TransferAccessDeniedException;
 import com.minibanco.accounts.transfer.TransferNotFoundException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -71,6 +73,11 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleTransferAccessDenied(TransferAccessDeniedException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
 
+    }
+
+    @ExceptionHandler({PropertyReferenceException.class, InvalidDataAccessApiUsageException.class})
+    public ProblemDetail handleInvalidSort() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid sort parameter");
     }
 
 }
